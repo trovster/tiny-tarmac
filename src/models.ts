@@ -1,5 +1,6 @@
 import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { BufferGeometry, Object3D } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { KINDS } from './game/Traffic'
 import type { Kind, Mover } from './game/Traffic'
 import { clamp, CAPACITY, TUNING } from './game/Vehicle'
@@ -25,16 +26,25 @@ const SLOTS: [number, number, number, number, number][] = [
 const LAYER = [0, 0, 1, 1, 2]
 export const boxSize = (i: number) => SLOTS[clamp(i, 0, CAPACITY - 1)][3]
 
-const cardboard = new Map<number, BufferGeometry>()
-/** A cardboard box, `size` across, with yellow tape both ways. */
+// Every box is drawn both ways in one geometry, and only one of the two is shown.
+const boxes = new Map<number, BufferGeometry>()
+let wrapped = false
+const show = (g: BufferGeometry) => { const { start, count } = g.groups[wrapped ? 1 : 0]; g.setDrawRange(start, count) }
+/** Turns every box into a present, or back into cardboard. */
+export const wrapBoxes = (on: boolean) => { wrapped = on; boxes.forEach(show) }
+/** A box, `size` across: cardboard with yellow tape both ways, or a present in green paper with a red bow. */
 export function boxMesh(size: number) {
-  let g = cardboard.get(size)
+  let g = boxes.get(size)
   if (!g) {
-    const b = new Batch(), h = size * 0.55, t = size * 0.17
+    const b = new Batch(), p = new Batch(), h = size * 0.55, t = size * 0.17
     b.box(0xb98a57, size, h, size).box(0xa67a4a, size * 0.02, 0.02, size, { y: h })
     b.box(YELLOW, t, h + 0.03, size + 0.03).box(YELLOW, size + 0.03, h + 0.025, t)
     b.box(0x8d6238, size * 0.2, 0.03, size * 0.13, { x: size * 0.3, y: h + 0.01, z: size * 0.32 }) // label
-    cardboard.set(size, g = b.geometry())
+    p.box(0x14713c, size, h, size).box(0xc22a22, t * 0.7, h + 0.03, size + 0.03).box(0xc22a22, size + 0.03, h + 0.025, t * 0.7)
+    p.offset = { y: h, ry: Math.PI / 4 } // the bow sits across the ribbon
+    for (const s of [-1, 1]) p.cone(RED, size * 0.17, size * 0.36, { x: s * size * 0.36, y: size * 0.07, rz: s * Math.PI / 2, sx: 0.5 }, 7).box(shade(RED, 0.8), size * 0.09, 0.05, size * 0.34, { x: s * size * 0.1, z: size * 0.18, ry: s * 0.5 })
+    p.blob(shade(RED, 0.8), size * 0.08, { y: size * 0.08 })
+    boxes.set(size, g = mergeGeometries([b.geometry(), p.geometry()], true)); show(g)
   }
   const m = new Mesh(g, paint)
   m.castShadow = m.receiveShadow = true

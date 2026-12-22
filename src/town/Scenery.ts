@@ -1,9 +1,9 @@
-import { CanvasTexture, Group, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three'
-import type { Material, MeshBasicMaterial } from 'three'
-import { at, centre, COLS, DEPOT, DIRS, exits, KERB, KERB_HEIGHT, open, ROWS, SQUARE, straights, TILE, tiles } from './Town'
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three'
+import type { Material } from 'three'
+import { at, centre, COLS, DEPOT, DIRS, exits, KERB, KERB_HEIGHT, open, ROWS, SQUARE, straights, TILE, tiles, TREE } from './Town'
 import type { Tile } from './Town'
-import { flat, Grid, seeded, shade } from './Shapes'
-import type { Batch, Colour } from './Shapes'
+import { Batch, flat, Grid, seeded, shade, snowy } from './Shapes'
+import type { Colour } from './Shapes'
 
 export const YELLOW = 0xffbe3d, INK = 0x24262c
 const TARMAC = 0x4b4c57, PAVING = 0xa39a90, KERBSTONE = 0xc4bbae, PAINT = 0xd8d2c4, GRASS = 0x87964f, HEDGE = 0x5f7440
@@ -19,7 +19,7 @@ interface Kit { solid: Grid; leaves: Grid; glass: Grid; rand: () => number; pick
 /** Everything that stands still. Colours are neutral: the shift's light sets the mood. */
 export class Scenery {
   readonly root = new Group()
-  private leafMaterial = flat()
+  private leafMaterial = snowy()
   private glassMaterial = new MeshLambertMaterial({ vertexColors: true })
 
   constructor() {
@@ -31,7 +31,7 @@ export class Scenery {
     park(ground, kit)
     lots(ground, kit)
     countryside(ground, kit)
-    this.root.add(...ground.meshes(flat(), false), ...kit.solid.meshes(), ...kit.leaves.meshes(this.leafMaterial), ...kit.glass.meshes(this.glassMaterial, false))
+    this.root.add(...ground.meshes(snowy(), false), ...kit.solid.meshes(snowy()), ...kit.leaves.meshes(this.leafMaterial), ...kit.glass.meshes(this.glassMaterial, false))
     this.words()
   }
   /** leaves: tint for every tree. glow: how brightly the windows are lit, 0 to 1. */
@@ -338,6 +338,19 @@ export function fallenLeaves() {
     }
   }
   const root = new Group(); root.add(...g.meshes(flat(), false))
+  return root
+}
+/** The tree in the market square, for Christmas. */
+export function christmasTree() {
+  const b = new Batch(), lit = new Batch(), root = new Group(), ring = (n: number, r: number, turn = 0) => Array.from({ length: n }, (_, i) => { const a = turn + i / n * Math.PI * 2; return { x: Math.cos(a) * r, z: Math.sin(a) * r } })
+  b.cylinder(0x7d5d43, 1.15, 0.8, {}, 10).cylinder(0x5b4636, 0.25, 1.2, {}, 6)
+  for (let i = 0; i < 4; i++) { // green branches with snow on top of each layer
+    const r = 2 - i * 0.45, h = 2.2, y = 0.9 + i * 1.4
+    b.cone(shade(0x2f6b45, 0.85 + i * 0.09), r, h, { y, ry: i * 0.4 }, 11).cone(0xeaf0ff, r * 0.86, h * 0.86, { y: y + h * 0.14 + 0.05, ry: i * 0.4 }, 11)
+    ring(10 - i * 2, r * 0.93, i * 0.5).forEach((p, k) => lit.blob([0xffd27a, 0x7fd4ff, 0xff9ec0, 0xfff6e4][k % 4], 0.14, { ...p, y: y + 0.18 }))
+  }
+  lit.poly(0xffe08a, ring(10, 1).map(({ x, z }, i): [number, number] => i % 2 ? [x * 0.38, z * 0.38] : [x * 0.85, z * 0.85]), { y: 7.45 })
+  root.add(b.mesh(), lit.mesh(new MeshBasicMaterial({ vertexColors: true }), false)); root.position.set(TREE.x, 0, TREE.z)
   return root
 }
 export const dispose = (root: Group) => root.traverse(o => {

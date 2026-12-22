@@ -19,7 +19,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!, splash = document.g
 app.innerHTML = '<canvas aria-label="Tiny Tarmac: the town from above"></canvas><div class="haze"></div>'
 try {
   const game = new Game(app.querySelector('canvas')!, app)
-  // ?shift=1 to 3 starts a shift straight away.
+  // ?shift=1 to 4 starts a shift straight away.
   const jump = Number(new URLSearchParams(location.search).get('shift'))
   if (SHIFTS[jump - 1]) game.start(jump - 1)
   if (import.meta.env.DEV) {

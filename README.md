@@ -10,7 +10,7 @@ A top-down driving game through small town streets, built with three.js. Your tr
 - **A hard knock loses the top box.** The arrow sends you back for it.
 - **The council bills you £250 for each lamppost.**
 
-There are three shifts: **Morning** (one load), **Rush Hour** (two loads and more traffic) and **Night** (three loads in the dark). Finishing one opens the next. Each has three stars: for finishing, for beating the time, and for leaving every lamppost standing.
+There are four shifts: **Morning** (one load), **Rush Hour** (two loads and more traffic), **Night** (three loads in the dark) and **Christmas** (three loads of presents in the snow, with full traffic and a tree in the market square). Finishing one opens the next. Each has three stars: for finishing, for beating the time, and for leaving every lamppost standing.
 
 ## Controls
 
@@ -37,7 +37,7 @@ npm test        # driving, town, shift and traffic tests
 npm run build   # type check and production build
 ```
 
-`?shift=1` to `?shift=3` starts a shift straight away, and `?touch=1` shows the touch controls on a desktop. In development, the keys 0 to 5 set the number of boxes on the truck.
+`?shift=1` to `?shift=4` starts a shift straight away, `?unlock` opens every shift (leave it out and the locks are back; shifts you finish are still saved), and `?touch=1` shows the touch controls on a desktop. In development, the keys 0 to 5 set the number of boxes on the truck.
 
 The driving, town, shifts and traffic run at a fixed 120 steps a second and know nothing about graphics, so the tests can replay them exactly. A bot drives every shift as part of the tests, and its times set the time to beat. After changing the truck or the map, run `node tests/play.mjs` to see how the bot gets on, and update `par` in `src/game/Shift.ts`.
 

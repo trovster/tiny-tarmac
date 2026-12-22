@@ -82,6 +82,7 @@ body:not([data-screen=title]) .title { opacity: 0; visibility: hidden; }
 .shift::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #e8a85a; }
 .shift.rush::after { background: #4fb3a3; }
 .shift.night::after { background: #6f7fd6; }
+.shift.christmas::after { background: #dfe9ff; }
 .shift:enabled:is(:hover, :focus-visible) { background: var(--yellow); color: var(--ink); translate: 0 -5px; }
 .shift:active { translate: 0 1px; }
 .shift:disabled { cursor: default; background: #4a4b54; color: #ffffffb0; }
@@ -98,12 +99,14 @@ kbd { font: inherit; color: var(--yellow); }
 .sheet { display: grid; place-items: center; background: #1b1c22b8; pointer-events: auto !important; overflow: auto; }
 .sheet > div { display: grid; gap: clamp(8px, 1.7vmin, 14px); width: min(92vw, 420px); padding: clamp(16px, 3.4vmin, 30px) clamp(20px, 4vmin, 36px); margin: 12px; background: var(--ink); border: 6px solid #fff; border-radius: 10px; animation: pop .3s cubic-bezier(.3, 1.6, .5, 1); }
 .sheet h2 { margin: 0; font-size: clamp(34px, 7.4vmin, 58px); line-height: 1; color: var(--yellow); text-align: center; }
+.paused h2 { margin-bottom: clamp(6px, 2vmin, 18px); font-size: clamp(28px, 6vmin, 46px); }
 .big { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .4em 1em; font-size: clamp(18px, 3.3vmin, 24px); background: var(--yellow); color: var(--ink); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 .big svg :is(path, circle) { stroke-width: 3; }
 .big.plain { background: #4a4b54; color: var(--cream); }
 .big:is(:hover, :focus-visible) { filter: brightness(1.14); }
 .big:focus-visible, .shift:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px #fff; }
 .link { justify-self: center; min-height: 40px; padding: 0 1em; text-decoration: underline; text-underline-offset: 4px; }
+.link:hover { text-decoration: none; }
 .steering { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; border: 0; }
 body:not(.touch) .steering { display: none; }
 .steering legend { padding: 0 0 4px; font-size: 14px; opacity: .85; }

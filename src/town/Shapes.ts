@@ -6,6 +6,23 @@ export type Colour = number | Color
 export interface Place { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number }
 export const flat = () => new MeshLambertMaterial({ vertexColors: true })
 
+/** How much snow has fallen, 0 to 1, on everything made with snowy(). */
+export const snow = { value: 0 }
+/** Like flat(), but snow settles on whatever faces up: thick on roofs, trees and pavements, driven thin on the road. */
+export const snowy = () => {
+  const m = flat()
+  m.onBeforeCompile = s => {
+    s.uniforms.snow = snow
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float snow; varying float vSnow; varying vec2 vSpot;')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvSnow = snow * smoothstep(0.3, 0.75, objectNormal.y) * (position.y < 0.04 ? 0.5 : 0.86); vSpot = position.xz;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnow; varying vec2 vSpot;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float drift = sin(vSpot.x * 0.9 + sin(vSpot.y * 0.7) * 2.0) * sin(vSpot.y * 1.1 + sin(vSpot.x * 0.6) * 2.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 1.0), clamp(vSnow * (1.0 + drift * 0.2), 0.0, 1.0));`)
+  }
+  return m
+}
+
 export const seeded = (seed: number) => () => { // Park-Miller
   seed = (seed * 16807) % 2147483647
   return seed / 2147483647

@@ -4,12 +4,13 @@ import { Traffic } from './Traffic'
 import { CAPACITY, TUNING, Vehicle } from './Vehicle'
 import type { DriveInput } from './Vehicle'
 
-export interface ShiftDef { id: 'morning' | 'rush' | 'night'; name: string; loads: number; traffic: number; seed: number; par: number }
+export interface ShiftDef { id: 'morning' | 'rush' | 'night' | 'christmas'; name: string; loads: number; traffic: number; seed: number; par: number }
 /** par: the bot's time (s), checked by tests/shift.test.mjs. Beat it for the second star. */
 export const SHIFTS: ShiftDef[] = [
   { id: 'morning', name: 'Morning', loads: 1, traffic: 2, seed: 11, par: 115 },
   { id: 'rush', name: 'Rush Hour', loads: 2, traffic: 6, seed: 22, par: 280 },
   { id: 'night', name: 'Night', loads: 3, traffic: 4, seed: 33, par: 415 },
+  { id: 'christmas', name: 'Christmas', loads: 3, traffic: 6, seed: 12, par: 385 },
 ]
 export const KNOCK_SPEED = 4 // a hit harder than this (m/s) throws off the top box
 const GRACE = 1 // seconds before another box can be lost
@@ -42,7 +43,7 @@ export const starsFor = (def: ShiftDef, time: number, felled: number) => [true, 
 
 /** One shift: the whole game without any drawing. */
 export class Shift {
-  readonly town = new Town()
+  readonly town: Town
   readonly vehicle = new Vehicle()
   readonly traffic: Traffic
   events: ShiftEvent[] = []
@@ -65,6 +66,7 @@ export class Shift {
 
   constructor(def: ShiftDef) {
     this.def = def
+    this.town = new Town(def.id === 'christmas')
     this.traffic = new Traffic(def.traffic)
     this.town.movers = this.traffic.movers.map(m => m.wall)
     this.queue = boxList(def)

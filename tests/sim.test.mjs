@@ -44,6 +44,11 @@ test('town: walls keep the truck on the streets', () => {
   }
 })
 
+test('town: the Christmas tree is solid, and only there at Christmas', () => {
+  const through = def => { const { town } = new S.Shift({ ...def, traffic: 0 }), v = new Vehicle(); v.reset(T.TREE.x, T.TREE.z + 9, Math.PI); run(v, 3, { throttle: 1 }, town); return v.position.z < T.TREE.z }
+  for (const def of S.SHIFTS) assert.equal(through(def), def.id !== 'christmas', def.id)
+})
+
 test('truck: settles level and still', () => {
   for (const n of [0, 5]) { const v = truck(n); run(v, 3); assert(v.up.y > 0.999); assert(v.speed < 0.02); assert.equal(v.grounded, 4) }
 })
@@ -179,4 +184,7 @@ test('progress: finishing a shift opens the next, stars are kept, and unreadable
   assert.deepEqual([0, 1, 2].map(unlocked), [true, true, false])
   assert.deepEqual(Storage.saveShift('morning', 120, [true, false, true]), { best: { time: 100, stars: [true, true, true] }, record: false })
   for (const bad of ['{oops', '7', '{"time":"x"}', '[]']) { data.set('tt:best:morning', bad); assert.equal(Storage.loadBest('morning'), null, bad); assert(!unlocked(1)) }
+  globalThis.location = { search: '?unlock' }
+  try { assert(S.SHIFTS.every((_, i) => unlocked(i))) } finally { delete globalThis.location }
+  assert(!unlocked(1))
 })

@@ -1,7 +1,7 @@
 import { Group, Mesh, MeshBasicMaterial, Scene, Vector3, WebGLRenderer } from 'three'
-import { boxMesh, boxSize, TrafficModel, Truck, vehicleMood } from '../models'
-import { dispose, DOCK, fallenLeaves, Scenery } from '../town/Scenery'
-import { Batch } from '../town/Shapes'
+import { boxMesh, boxSize, TrafficModel, Truck, vehicleMood, wrapBoxes } from '../models'
+import { christmasTree, dispose, DOCK, fallenLeaves, Scenery } from '../town/Scenery'
+import { Batch, snow } from '../town/Shapes'
 import { centre, DEPOT, KERB_HEIGHT } from '../town/Town'
 import { UI, unlocked } from '../ui/UI'
 import { Bot } from './Bot'
@@ -78,6 +78,7 @@ export class Game {
   private light: Light
   private scenery = new Scenery()
   private leaves = fallenLeaves()
+  private tree = christmasTree()
   private truck = new Truck()
   private beams = headlights()
   private traffic: TrafficModel[] = []
@@ -106,7 +107,7 @@ export class Game {
     this.canvas = canvas
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     this.light = new Light(this.scene, this.renderer)
-    this.scene.add(this.scenery.root, this.leaves, this.truck.root, this.pointers.root, this.beams, this.skids.mesh, this.puffs.mesh, this.dock)
+    this.scene.add(this.scenery.root, this.leaves, this.tree, this.truck.root, this.pointers.root, this.beams, this.skids.mesh, this.puffs.mesh, this.dock)
     this.ui = new UI(parent, this.input, {
       start: i => this.start(i), resume: () => this.pause(), restart: () => this.start(this.index), menu: () => this.title(), pause: () => this.pause(), mute: () => this.mute(), preview: i => this.mood(i),
     })
@@ -139,7 +140,9 @@ export class Game {
   private mood(i: number) {
     const m = this.light.set(SHIFTS[i].id)
     this.scenery.mood(m.leaves, m.glow); this.posts?.mood(m.glow); vehicleMood(m.glow)
-    this.leaves.visible = SHIFTS[i].id === 'night'; this.beams.visible = m.glow > 0
+    this.leaves.visible = SHIFTS[i].id === 'night'; this.beams.visible = m.glow > 0; this.beams.material.opacity = m.glow ** 2
+    const christmas = SHIFTS[i].id === 'christmas'
+    this.tree.visible = christmas; snow.value = christmas ? 1 : 0; wrapBoxes(christmas)
   }
   private load(shift: Shift) {
     this.shift = shift
@@ -157,7 +160,7 @@ export class Game {
   title() {
     this.mode = 'title'
     const i = Math.max(0, SHIFTS.findLastIndex((_, i) => unlocked(i)))
-    this.load(new Shift({ ...SHIFTS[1], seed: 5, loads: 99 })); this.bot = new Bot(this.shift)
+    this.load(new Shift({ ...SHIFTS[i], traffic: 6, seed: 5, loads: 99 })); this.bot = new Bot(this.shift)
     for (let t = 0; t < 14; t += STEP) this.shift.step(STEP, this.bot.input(STEP)) // start somewhere in town
     this.shift.events = []; this.shown = this.shift.onboard
     this.mood(i); this.sound?.setActive(false); this.ui.title()
@@ -168,7 +171,7 @@ export class Game {
     this.wake(); this.sound?.play('tap')
     this.load(new Shift(SHIFTS[i])); this.mood(i); this.ui.play()
     this.view.update(this.shift.vehicle, this.shift.vehicle.position, 0, 0, true)
-    setTimeout(() => { if (this.mode === 'playing' && this.shift.time < 1) this.tip('start', 'Follow the arrow to the first box') }, 500)
+    setTimeout(() => { if (this.mode === 'playing' && this.shift.time < 1) this.tip('start', `Follow the arrow to the first ${this.ui.box}`) }, 500)
   }
   pause() {
     if (this.mode === 'playing') { this.mode = 'paused'; this.ui.pause(); this.sound?.setActive(false) }
@@ -204,7 +207,7 @@ export class Game {
         this.shown = Math.min(this.shown, n)
         const b = e.box!
         this.fly(boxSize(n), this.truck.slot(n), () => new Vector3(b.x, 0.05, b.z), 0.9, 6, () => { this.puffs.burst(b.x, 0.2, b.z, [0xcbbfae], 7, 0.4, 3, 0); if (!quiet) this.sound?.play('land') }, 1.7, 9)
-        if (!quiet) { this.sound?.play('knock'); this.view.shake(0.8); this.ui.toast(this.shift.felled ? 'Lamppost! Go back for that box' : 'You dropped one! Go back for it', true) }
+        if (!quiet) { this.sound?.play('knock'); this.view.shake(0.8); this.ui.toast(this.shift.felled ? `Lamppost! Go back for that ${this.ui.box}` : 'You dropped one! Go back for it', true) }
         break
       }
       case 'felled':

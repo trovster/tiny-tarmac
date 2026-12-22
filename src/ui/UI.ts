@@ -9,7 +9,9 @@ import { LOGO } from './logo'
 
 export const LAMPPOST_COST = 250
 export const clockTime = (s: number) => { const t = Math.floor(s * 10 + 1e-6); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}` }
-export const unlocked = (i: number) => i === 0 || !!loadBest(SHIFTS[i - 1].id)
+/** ?unlock opens every shift. Never saved. */
+export const unlocked = (i: number) => i === 0 || new URLSearchParams(globalThis.location?.search).has('unlock') || !!loadBest(SHIFTS[i - 1].id)
+const BREAKS: Record<string, string> = { night: 'Coffee break', christmas: 'Mince pie time' }
 export interface Actions { start(i: number): void; resume(): void; restart(): void; menu(): void; pause(): void; mute(): void; preview(i: number): void }
 
 const starRow = (stars: boolean[]) => `<span class="stars" aria-label="${stars.filter(Boolean).length} of 3 stars">${stars.map(s => `<i class="${s ? 'on' : ''}">${icons.star}</i>`).join('')}</span>`
@@ -46,7 +48,7 @@ export class UI {
         ${pad('reset', 'Reset the truck', icons.reset)}
       </div>
       <section class="sheet paused" aria-label="Paused" hidden><div>
-        <h2>Tea break</h2>
+        <h2></h2>
         <button class="big resume">${icons.play} Carry on</button>
         <button class="big plain restart">${icons.reset} Restart shift</button>
         <fieldset class="steering"><legend>Steering</legend>${(['buttons', 'stick'] as const).map(s => `<label><input type="radio" name="steering" value="${s}"><span>${s === 'stick' ? 'Thumbstick' : 'Buttons'}</span></label>`).join('')}</fieldset>
@@ -91,15 +93,18 @@ export class UI {
       if (!el.disabled) for (const type of ['pointerenter', 'focus']) el.addEventListener(type, () => this.actions.preview(i))
     })
   }
-  play() { this.screen('playing'); this.toast(''); if (document.activeElement instanceof HTMLElement) document.activeElement.blur() }
-  pause() { this.screen('paused'); this.$('.resume').focus({ preventScroll: true }) }
+  private get christmas() { return document.body.dataset.mood === 'christmas' }
+  /** What the truck carries, in words. */
+  get box() { return this.christmas ? 'present' : 'box' }
+  play() { this.root.querySelectorAll('.slots i').forEach(el => { el.innerHTML = this.christmas ? icons.present : icons.box }); this.screen('playing'); this.toast(''); if (document.activeElement instanceof HTMLElement) document.activeElement.blur() }
+  pause() { this.$('.paused h2').textContent = BREAKS[document.body.dataset.mood ?? ''] ?? 'Tea break'; this.screen('paused'); this.$('.resume').focus({ preventScroll: true }) }
   results(index: number, shift: Shift, stars: boolean[], best: Best, record: boolean, onStar: (i: number) => void) {
     this.screen('results')
     const def = shift.def, next = index + 1 < SHIFTS.length, el = this.$('.results')
     el.querySelector('h2')!.textContent = stars.every(Boolean) ? 'Spotless!' : 'Shift done'
     el.querySelector('.won')!.innerHTML = [`All delivered`, `Under ${clockTime(def.par)}`, 'No lampposts'].map((t, i) => `<li class="${stars[i] ? 'on' : ''}" style="--i:${i}"><i>${icons.star}</i>${t}</li>`).join('')
     el.querySelector('dl')!.innerHTML = [
-      ['Time', `${clockTime(shift.time)}${record ? ' <mark>New best</mark>' : ''}`], ...(record || best.time === shift.time ? [] : [['Best', clockTime(best.time)]]), ['Boxes dropped', shift.lost],
+      ['Time', `${clockTime(shift.time)}${record ? ' <mark>New best</mark>' : ''}`], ...(record || best.time === shift.time ? [] : [['Best', clockTime(best.time)]]), [this.christmas ? 'Presents dropped' : 'Boxes dropped', shift.lost],
       ['Bill from the council', shift.felled ? `${shift.felled} lamppost${shift.felled > 1 ? 's' : ''} · £${(shift.felled * LAMPPOST_COST).toLocaleString('en-GB')}` : '£0'],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')
     const button = el.querySelector<HTMLButtonElement>('.next')!

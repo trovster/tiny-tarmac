@@ -1,5 +1,5 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three'
-import { Batch, flat } from '../town/Shapes'
+import { Batch, snowy } from '../town/Shapes'
 import { KERB_HEIGHT } from '../town/Town'
 import type { Post, Vehicle } from './Vehicle'
 
@@ -93,7 +93,7 @@ export class Lampposts {
     b.cylinder(0x3b4048, 0.24, 0.5, {}, 8).cylinder(0x4a515c, 0.12, 4.9, { y: 0.4 }, 8, 0.09).box(0x4a515c, 0.12, 0.12, 1.5, { y: 5.2, z: 0.62 }).taper(0x3b4048, 0.62, 0.24, 1.05, 0.4, 0.8, { y: 5.22, z: 1.5 })
     for (let i = 0; i < 3; i++) b.cylinder(i % 2 ? 0xe9e2d2 : 0x3b4048, 0.145, 0.32, { y: 0.55 + i * 0.32 }, 8)
     h.box(0xffffff, 0.5, 0.1, 0.9, { y: 5.12, z: 1.5 })
-    this.poles = new InstancedMesh(b.geometry(), flat(), posts.length)
+    this.poles = new InstancedMesh(b.geometry(), snowy(), posts.length)
     this.heads = new InstancedMesh(h.geometry(), new MeshBasicMaterial({ color: 0xd9d4c8 }), posts.length)
     this.pools = new InstancedMesh(new PlaneGeometry(17, 17).rotateX(-Math.PI / 2), glow(128, 128, 0xffa03c, (u, v) => 0.8 * Math.max(0, 1 - Math.hypot(u - 0.5, v - 0.5) * 2) ** 1.8), posts.length)
     this.poles.castShadow = true
@@ -106,7 +106,7 @@ export class Lampposts {
   /** glow: 0 by day, 1 at night. */
   mood(glow: number) {
     this.lit = glow; this.pools.visible = glow > 0
-    ;(this.heads.material as MeshBasicMaterial).color.set(glow ? 0xffe3a6 : 0xd9d4c8);(this.pools.material as MeshBasicMaterial).opacity = glow
+    ;(this.heads.material as MeshBasicMaterial).color.set(glow ? 0xffe3a6 : 0xd9d4c8);(this.pools.material as MeshBasicMaterial).opacity = glow ** 2 // snow is bright already
     this.update(0, true)
   }
   update(dt: number, all = false) {

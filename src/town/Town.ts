@@ -112,6 +112,8 @@ function buildWalls(): Wall[] {
 export const SQUARE: { kind: 'stall' | 'clock'; x: number; z: number }[] = [
   { kind: 'stall', x: 75, z: 65 }, { kind: 'stall', x: 85, z: 75 }, { kind: 'clock', x: 95, z: 65 }, { kind: 'stall', x: 105, z: 75 }, { kind: 'stall', x: 115, z: 65 },
 ]
+/** The Christmas tree stands on a free corner opposite the clock. */
+export const TREE = { x: 95, z: 75, r: 1.7 }
 const WALLS = [...buildWalls(), ...SQUARE.map(({ kind, x, z }) => ({ x0: x, z0: z, x1: x, z1: z, r: kind === 'clock' ? 1.6 : 1.7 }))]
 const near = (w: Wall, x: number, z: number, reach: number) =>
   x > Math.min(w.x0, w.x1) - reach && x < Math.max(w.x0, w.x1) + reach && z > Math.min(w.z0, w.z1) - reach && z < Math.max(w.z0, w.z1) + reach
@@ -126,9 +128,11 @@ export const lampposts = (): Post[] => straights.filter((_, i) => i % 2 === 0).m
 export class Town implements Ground {
   posts = lampposts()
   movers: Wall[] = []
+  private walls: Wall[]
+  constructor(tree = false) { this.walls = tree ? [...WALLS, { x0: TREE.x, z0: TREE.z, x1: TREE.x, z1: TREE.z, r: TREE.r }] : WALLS }
   heightAt(x: number, z: number) { return onRoad(x, z) ? 0 : KERB_HEIGHT }
   postsNear(x: number, z: number) { return this.posts.filter(p => !p.down && Math.abs(p.x - x) < 7 && Math.abs(p.z - z) < 7) }
-  wallsNear(x: number, z: number) { return [...WALLS, ...this.movers].filter(w => near(w, x, z, 5)) }
+  wallsNear(x: number, z: number) { return [...this.walls, ...this.movers].filter(w => near(w, x, z, 5)) }
   /** Middle of the closest street tile that is at least `min` metres away and passes the test. */
   streetNear(x: number, z: number, min = 0, ok: (p: Point) => boolean = () => true) {
     let best = centre(DEPOT), distance = Infinity

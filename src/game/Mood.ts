@@ -3,11 +3,12 @@ import type { Scene, WebGLRenderer } from 'three'
 import type { ShiftDef } from './Shift'
 
 interface Mood { sun: number; power: number; from: [number, number, number]; sky: number; earth: number; fill: number; back: number; leaves: number; glow: number; haze: string }
-/** The three kinds of light. `from` is where the sun is; `haze` tints the edges of the picture (style.css). */
+/** The four kinds of light. `from` is where the sun is; `haze` tints the edges of the picture (style.css). */
 const MOODS: Record<ShiftDef['id'], Mood> = {
   morning: { sun: 0xffe2b8, power: 3.3, from: [-0.72, 0.9, -0.42], sky: 0xb4b4d8, earth: 0x8a7484, fill: 1.35, back: 0xd9b77e, leaves: 0xa3b24c, glow: 0, haze: '#e2a95a' },
   rush: { sun: 0xd9f3e6, power: 2.7, from: [0.6, 1.1, -0.38], sky: 0x9fd0cb, earth: 0x4d6a74, fill: 1.5, back: 0x74b0a6, leaves: 0x63a37c, glow: 0, haze: '#2f8f86' },
   night: { sun: 0x7f9fe0, power: 1.15, from: [-0.5, 1.1, -0.5], sky: 0x5a72a8, earth: 0x2f3458, fill: 1.35, back: 0x16243a, leaves: 0xff7a1c, glow: 1, haze: '#0a1330' },
+  christmas: { sun: 0xffe4cc, power: 2, from: [0.66, 0.95, -0.42], sky: 0x9fb2ea, earth: 0x5a5f8c, fill: 1.6, back: 0xb4bbd8, leaves: 0x4f7a58, glow: 0.6, haze: '#3a4f8c' },
 }
 
 export class Light {
