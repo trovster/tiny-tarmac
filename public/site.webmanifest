@@ -1,7 +1,7 @@
 {
   "name": "Tiny Tarmac",
   "short_name": "Tiny Tarmac",
-  "description": "A small town swerve – mind the lamppost.",
+  "description": "Mind the lamppost.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A small town swerve – mind the lamppost.",
+  "description": "Mind the lamppost.",
   "engines": {
     "node": ">=24"
   },

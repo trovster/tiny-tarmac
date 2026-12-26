@@ -29,5 +29,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 540" role="img" a
     </g>
     <g transform="translate(562 26)">${TRUCK}</g>
     <g transform="translate(872 200) scale(.9)">${LAMPPOST}</g>
-    <text x="500" y="488" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="900" font-style="italic" font-size="45" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">A small town swerve – mind the lamppost.</text>
+    <text x="500" y="488" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="900" font-style="italic" font-size="45" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Mind the lamppost.</text>
   </g></svg>`

@@ -1,6 +1,6 @@
 # Tiny Tarmac artwork
 
-The tagline is **A small town swerve – mind the lamppost.** and the brand background is `#26272d` (the page, splash, theme colour and icons).
+The tagline is **Mind the lamppost.** and the brand background is `#26272d` (the page, splash, theme colour and icons).
 
 Everything below is generated from the game's own code:
 

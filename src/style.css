@@ -76,7 +76,7 @@ body:not([data-screen=title]) .title { opacity: 0; visibility: hidden; }
 .lockup { width: min(46vw, 92vh, 760px); }
 .logo-art { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 0 #0003); }
 .shifts { display: flex; gap: clamp(8px, 1.2vw, 18px); }
-.shift { position: relative; display: grid; gap: .15em; justify-items: start; min-width: clamp(130px, 14.4vw, 226px); padding: .75em 1.1em .8em 1.35em; background: var(--ink); border: 0; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); font-size: clamp(12px, 1.25vw, 18px); text-align: left; transition: translate .15s, background .15s, color .15s; }
+.shift { position: relative; display: grid; gap: .15em; justify-items: start; min-width: clamp(157px, 16.4vw, 236px); padding: .75em 1.1em .8em 1.35em; background: var(--ink); border: 0; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); font-size: clamp(12px, 1.25vw, 18px); text-align: left; transition: translate .15s, background .15s, color .15s; }
 .shift b { font-size: 1.75em; line-height: 1; }
 .shift small { font-size: 1em; opacity: .85; white-space: nowrap; }
 .shift::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #e8a85a; }
@@ -125,6 +125,13 @@ dl div { display: flex; justify-content: space-between; gap: 1em; padding: .38em
 dd { margin: 0; text-align: right; }
 mark { background: var(--yellow); color: var(--ink); padding: 0 .4em; }
 
+/* Cards side by side on a phone, the same size as in Tiny Tarmac 2 and 3. */
+@media (max-width: 960px) and (orientation: landscape) {
+  .shifts { align-self: stretch; margin-right: var(--r); }
+  .shift { flex: 1 1 0; min-width: 0; max-width: 150px; padding-inline: 1.1em .8em; }
+  .shift b { font-size: 1.35em; line-height: 1.296; white-space: nowrap; }
+  .shift:disabled small { display: none; }
+}
 @media (max-aspect-ratio: 1/1) {
   .title { justify-content: space-between; align-items: center; padding: calc(var(--gap) + var(--t) + 58px) var(--gap) calc(4vh + var(--b)); }
   .title::before { mask: linear-gradient(#000 0, #0009 16%, transparent 40%); -webkit-mask: linear-gradient(#000 0, #0009 16%, transparent 40%); }

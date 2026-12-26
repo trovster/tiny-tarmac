@@ -1,8 +1,8 @@
-![Tiny Tarmac: a small town swerve – mind the lamppost.](public/assets/img/og-image.jpg)
+![Tiny Tarmac: mind the lamppost.](public/assets/img/og-image.jpg)
 
 # Tiny Tarmac
 
-> **A small town swerve – mind the lamppost.**
+> **Mind the lamppost.**
 
 A top-down driving game through small town streets, built with three.js. Your truck is too big for the roads, and it sways. Follow the arrow, collect five boxes to fill the truck, then take them back to the depot.
 
