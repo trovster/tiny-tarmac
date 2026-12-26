@@ -82,6 +82,11 @@ test('truck: brakes, then reverses while the brake is held', () => {
   let stopped = 0; run(v, 3, { brake: 1 }, field(), v => { if (!stopped && v.speed < 0.3) stopped = v.position.z })
   assert(stopped && stopped - z < 10); assert(v.signedSpeed < -1)
 })
+test('truck: bumps into round things with its nose, not only with its tail', () => {
+  const v = truck(), wall = { x0: 0, z0: 14, x1: 0, z1: 14, r: 3 }; let hit = 0
+  for (let t = 0; t < 4; t += DT) { v.step(DT, { ...idle, throttle: 1 }, { ...field(), wallsNear: () => [wall] }); hit = Math.max(hit, v.events.wall) }
+  assert(hit > 2); assert(v.position.z < 14 - 3 - 3.4, `the nose is ${(v.position.z + 3.75 - 11).toFixed(1)} m inside it`)
+})
 test('truck: a full load leans further, and neither ever topples', () => {
   const peak = n => { const v = truck(n, 10); let most = 0; run(v, 4, flick, field(), v => { most = Math.max(most, Math.abs(v.lean)); assert(v.up.y > 0.9) }); return most }
   const empty = peak(0), full = peak(5)
