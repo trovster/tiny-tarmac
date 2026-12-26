@@ -62,7 +62,7 @@ await run('document.fonts.ready.then(() => document.fonts.size)')
 await sleep(200)
 await shot('ui/logo.webp', 'webp', 90)
 
-// 3. Social card: the title screen without its buttons, at the moment a full truck meets a lamppost.
+// 3. Social card: the title screen without its buttons, with a full truck meeting a lamppost on the right.
 await open(URL_, 1200, 630)
 await run(`new Promise((res, rej) => {
   const t0 = Date.now()
@@ -80,9 +80,9 @@ await run(`(() => {
   let hit = 0
   game.bot = { input: () => ({ steer: hit ? -0.5 : v.position.x < post.x - 9 ? -0.5 : 0.75, throttle: 1, brake: 0, handbrake: 0 }) }
   game.view.update(v, v.position, 0, game.aside, true)
-  for (let i = 0; i < 200 && hit < 22; i++) { now += 1000 / 60; game.frame(); if (post.down) hit++ }
+  for (let i = 0; i < 200 && hit < 28; i++) { now += 1000 / 60; game.frame(); if (post.down) hit++ }
   if (!hit) throw new Error('the truck missed the lamppost')
-  game.view.height = 31; game.view.update(v, v.position, 0, 0.21); game.draw() // closer than the game ever gets
+  game.view.height = 35; game.view.update(v, { x: v.position.x, z: v.position.z - 7.5 }, 0, 0.31); game.draw() // closer than the game ever gets, with the truck bottom right, clear of the logo
 })()`)
 await sleep(300)
 await shot('img/og-image.jpg', 'jpeg', 88)
