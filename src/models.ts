@@ -8,6 +8,8 @@ import type { Vehicle } from './game/Vehicle'
 import { Batch, flat, shade } from './town/Shapes'
 
 const RED = 0xdf3b30, DARK = 0x26272d, STEEL = 0x8f949c, CREAM = 0xf3ead6, GLASS = 0x2c3f4d, YELLOW = 0xffbe3d
+/** How far the bed and cab stand above the chassis (m), and the underside of the bed in the body's own frame. */
+const RAISE = 0.4, UNDER = 0.85, WHEEL = 0.52
 const paint = flat() // shared by everything that moves
 /** Moving things are lifted and warmed at night, so the truck and its boxes still stand out. */
 export const vehicleMood = (glow: number) => { paint.color.setRGB(1 + glow * 2.4, 1 + glow * 1.5, 1 + glow * 0.5) }
@@ -88,18 +90,19 @@ export class Truck {
     }
     b.box(DARK, 1.3, 0.42, 0.08, { y: 0.88, z: 3.73 }).cylinder(STEEL, 0.13, 2.1, { x: -1.22, y: 1.1, z: 1.68 }, 8).cylinder(DARK, 0.16, 0.2, { x: -1.22, y: 3.2, z: 1.68 }, 8)
     b.box(DARK, 1.5, 0.08, 0.34, { y: 2.84, z: 2.08 })
+    b.box(DARK, 2, RAISE, 6.6, { y: UNDER - RAISE, z: -0.2 }) // the frame, never taller than the bed's floor
     const lights = new Batch()
     for (const s of [-1, 1]) lights.cylinder(0xff9d2e, 0.17, 0.2, { x: s * 0.55, y: 2.92, z: 2.08 }, 8)
     this.beacons = lights.mesh(new MeshBasicMaterial({ vertexColors: true }), false)
     this.tail = tail.mesh(lamps.tail.clone(), false)
     this.boxes = SLOTS.map(([, , , size]) => boxMesh(size))
     this.body.add(solid(b), head.mesh(lamps.head, false), this.tail, this.beacons, ...this.boxes)
-    const chassis = solid(base), g = wheel(0.52, 0.44, CREAM)
+    const chassis = solid(base), g = wheel(WHEEL, 0.44, CREAM)
     this.wheels = [[-1, TUNING.rearAxle], [1, TUNING.rearAxle], [-1, TUNING.frontAxle], [1, TUNING.frontAxle]].map(([s, z]) => {
       const pivot = new Group(), m = new Mesh(g, paint)
       m.castShadow = true; pivot.add(m); pivot.position.set(s * TUNING.wheelX, 0, z); return pivot
     })
-    for (const o of [chassis, this.body]) o.position.y = lift
+    chassis.position.y = lift; this.body.position.y = lift + RAISE
     this.root.add(chassis, this.body, ...this.wheels)
   }
   /** World position of a box slot, for boxes hopping on and off. */
@@ -107,6 +110,14 @@ export class Truck {
     const [x, y, z] = SLOTS[i]
     this.root.updateMatrixWorld()
     return this.body.localToWorld(this.root.position.clone().set(x, y, z))
+  }
+  /**
+   * The highest a wheel's middle can be drawn: just under the bed as it leans. A hard sway would carry the wheels up through
+   * the planks, so past this they sink into the road instead, which can't be seen from above. See "wheels" in tests/sim.test.mjs.
+   */
+  private ceiling(x: number) {
+    const a = this.body.rotation.z, low = x - Math.sign(a) * 0.25 // the edge of the tyre that the bed comes down on
+    return this.body.position.y + UNDER * Math.cos(a) + (low + UNDER * Math.sin(a)) * Math.tan(a) - WHEEL - 0.02
   }
   update(v: Vehicle, alpha: number, dt: number, shown: number, time: number) {
     const { position, rotation } = v.interpolated(alpha)
@@ -124,9 +135,9 @@ export class Truck {
       m.position.set(x + Math.sin(tilt) * (0.5 + LAYER[i] * 1.1), y, z)
       m.rotation.set(0, turn, -tilt * 0.8)
     })
-    this.spin += v.signedSpeed * dt / 0.52
+    this.spin += v.signedSpeed * dt / WHEEL
     this.wheels.forEach((w, i) => {
-      w.position.y = v.wheels[i].mount.y - v.wheels[i].length + 0.09
+      w.position.y = Math.min(v.wheels[i].mount.y - v.wheels[i].length + 0.09, this.ceiling(w.position.x))
       w.rotation.set(0, i > 1 ? -v.steerAngle : 0, 0); w.children[0].rotation.x = this.spin
     })
     ;(this.tail.material as MeshBasicMaterial).color.set(v.reversing ? 0xffffff : v.braking ? 0xff4a3a : 0x7a1d1a)

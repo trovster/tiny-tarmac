@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
+import { Raycaster, Vector3 } from 'three'
 import { modules } from './harness.mjs'
 
-const { server, result: [{ Vehicle, TUNING }, T, S, { Traffic }, { Bot }, { stickDrive }, Storage, { unlocked }] } =
-  await modules(['game/Vehicle', 'town/Town', 'game/Shift', 'game/Traffic', 'game/Bot', 'game/Input', 'game/Storage', 'ui/UI'])
+const { server, result: [{ Vehicle, TUNING }, T, S, { Traffic }, { Bot }, { stickDrive }, Storage, { unlocked }, { Truck }] } =
+  await modules(['game/Vehicle', 'town/Town', 'game/Shift', 'game/Traffic', 'game/Bot', 'game/Input', 'game/Storage', 'ui/UI', 'models'])
 after(() => server.close())
 const DT = 1 / 120, idle = { steer: 0, throttle: 0, brake: 0, handbrake: 0 }
 const field = (posts = []) => ({ heightAt: () => 0, postsNear: () => posts.filter(p => !p.down), wallsNear: () => [] })
@@ -18,6 +19,26 @@ function run(v, seconds, input = idle, world = field(), each) {
 }
 /** A swerve: hard one way, then hard the other. */
 const flick = t => ({ steer: t < 0.7 ? 1 : t < 1.4 ? -1 : 0, throttle: 1 })
+
+test('wheels: nothing shows through the bed, however hard the truck rocks', () => {
+  const model = new Truck(), ray = new Raycaster(), down = new Vector3(), at = new Vector3()
+  /** Looks straight down on an empty bed: the first thing to be seen has to be the planks. */
+  const check = (v, what) => {
+    model.update(v, 1, DT, 0, 0); model.root.updateMatrixWorld(true)
+    const bed = model.root.children[1]
+    for (let x = -1.3; x <= 1.31; x += 0.2) for (const z of [-3.4, -2.7, -2.45, -2.2, -1.95, -1.7, -0.6, 0.6, 1.3]) {
+      bed.localToWorld(at.set(x, 2.5, z)); down.set(0, -1, 0).transformDirection(bed.matrixWorld)
+      ray.set(at, down)
+      const [hit] = ray.intersectObject(model.root).filter(h => h.object.visible)
+      assert(hit.object.parent === bed && Math.abs(bed.worldToLocal(hit.point).y - 1.12) < 0.02, `${what}: something shows through the bed at ${x.toFixed(2)}, ${z}`)
+    }
+  }
+  for (const n of [0, 5]) {
+    const v = truck(n, 12); let k = 0
+    check(v, 'level')
+    run(v, 4, flick, field(), v => { if (k++ % 6 === 0) check(v, `${n} boxes, lean ${v.lean.toFixed(2)}`) })
+  }
+})
 
 test('town: a closed rectangle of streets with no dead ends', () => {
   assert(T.MAP.every(r => r.length === T.COLS))
