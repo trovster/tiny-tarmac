@@ -137,10 +137,12 @@ export class Game {
   private wake() {
     try { this.sound ??= new Sound(this.muted); this.sound.setActive(true) } catch { /* sound is optional */ }
   }
+  /** The truck's headlamps. They come on by themselves after dark, and L switches them. */
+  private lights(on: boolean) { this.beams.visible = on; this.truck.lights(on) }
   private mood(i: number) {
     const m = this.light.set(SHIFTS[i].id)
     this.scenery.mood(m.leaves, m.glow); this.posts?.mood(m.glow); vehicleMood(m.glow)
-    this.leaves.visible = SHIFTS[i].id === 'night'; this.beams.visible = m.glow > 0; this.beams.material.opacity = m.glow ** 2
+    this.leaves.visible = SHIFTS[i].id === 'night'; this.lights(m.glow > 0); this.beams.material.opacity = m.glow ? m.glow ** 2 : 0.6
     const christmas = SHIFTS[i].id === 'christmas'
     this.tree.visible = christmas; snow.value = christmas ? 1 : 0; wrapBoxes(christmas)
   }
@@ -233,6 +235,7 @@ export class Game {
     if (this.input.consume('mute')) this.mute()
     if (this.input.consume('pause') && (this.mode === 'playing' || this.mode === 'paused')) this.pause()
     if (this.mode === 'paused' || document.hidden) return
+    if (this.input.consume('lights') && this.mode === 'playing') { this.lights(!this.beams.visible); this.sound?.play('tap') }
     if (this.input.consume('reset') && this.mode === 'playing') { this.shift.recover(); this.view.update(this.shift.vehicle, this.shift.vehicle.position, 0, 0, true) }
     const s = this.shift, v = s.vehicle
     this.time += dt; this.accumulator += dt

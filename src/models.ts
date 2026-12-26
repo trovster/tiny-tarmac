@@ -59,6 +59,7 @@ export class Truck {
   private wheels: Object3D[] = []
   private boxes: Mesh[]
   private beacons: Mesh
+  private head: Mesh
   private tail: Mesh
   private spin = 0
   /** Extra lean of each layer of boxes (rad) and its speed: each follows the one below. */
@@ -94,9 +95,9 @@ export class Truck {
     const lights = new Batch()
     for (const s of [-1, 1]) lights.cylinder(0xff9d2e, 0.17, 0.2, { x: s * 0.55, y: 2.92, z: 2.08 }, 8)
     this.beacons = lights.mesh(new MeshBasicMaterial({ vertexColors: true }), false)
-    this.tail = tail.mesh(lamps.tail.clone(), false)
+    this.head = head.mesh(lamps.head.clone(), false); this.tail = tail.mesh(lamps.tail.clone(), false)
     this.boxes = SLOTS.map(([, , , size]) => boxMesh(size))
-    this.body.add(solid(b), head.mesh(lamps.head, false), this.tail, this.beacons, ...this.boxes)
+    this.body.add(solid(b), this.head, this.tail, this.beacons, ...this.boxes)
     const chassis = solid(base), g = wheel(WHEEL, 0.44, CREAM)
     this.wheels = [[-1, TUNING.rearAxle], [1, TUNING.rearAxle], [-1, TUNING.frontAxle], [1, TUNING.frontAxle]].map(([s, z]) => {
       const pivot = new Group(), m = new Mesh(g, paint)
@@ -111,6 +112,8 @@ export class Truck {
     this.root.updateMatrixWorld()
     return this.body.localToWorld(this.root.position.clone().set(x, y, z))
   }
+  /** Headlamps on or off. */
+  lights(on: boolean) { (this.head.material as MeshBasicMaterial).color.set(on ? 0xfff2cf : 0x8f8b80) }
   /**
    * The highest a wheel's middle can be drawn: just under the bed as it leans. A hard sway would carry the wheels up through
    * the planks, so past this they sink into the road instead, which can't be seen from above. See "wheels" in tests/sim.test.mjs.

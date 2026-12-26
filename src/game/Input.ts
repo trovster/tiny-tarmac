@@ -1,11 +1,11 @@
 import { clamp } from './Vehicle'
 import type { DriveInput } from './Vehicle'
 
-export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'handbrake' | 'horn' | 'reset' | 'pause' | 'mute'
+export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'handbrake' | 'horn' | 'reset' | 'pause' | 'mute' | 'lights'
 const KEYS: Record<string, Control> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'throttle', KeyW: 'throttle', ArrowDown: 'brake', KeyS: 'brake',
-  Space: 'handbrake', KeyH: 'horn', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute',
+  Space: 'handbrake', KeyH: 'horn', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyL: 'lights',
 }
 
 /**

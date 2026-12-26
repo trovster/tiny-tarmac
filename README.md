@@ -21,6 +21,7 @@ There are four shifts: **Morning** (one load), **Rush Hour** (two loads and more
 | Brake, then reverse | ↓ or S | Button |
 | Handbrake | Space | Button |
 | Horn | H | Tap the town |
+| Lights on or off | L | – |
 | Back to the nearest street | R | Button |
 | Pause / mute | P or Escape / M | Buttons |
 
