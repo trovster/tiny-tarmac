@@ -130,7 +130,7 @@ mark { background: var(--yellow); color: var(--ink); padding: 0 .4em; }
   .title::before { mask: linear-gradient(#000 0, #0009 16%, transparent 40%); -webkit-mask: linear-gradient(#000 0, #0009 16%, transparent 40%); }
   .lockup { width: min(92vw, 620px); }
   .shifts { flex-direction: column; width: min(86vw, 420px); margin-top: auto; }
-  .shift { grid-template-columns: 1fr auto; font-size: 16px; align-items: center; }
+  .shift { grid-template-columns: 1fr auto; font-size: clamp(11px, calc((100dvh - 325px) / 19), 16px); align-items: center; } /* all four fit under the logo */
   .shift .stars, .shift .lock { grid-area: 1 / 2 / 3 / 3; }
   .time { left: calc(var(--gap) + var(--l)); translate: 0; top: calc(var(--gap) + var(--t) + clamp(40px, 8.4vmin, 74px)); }
   .toast { top: calc(var(--gap) * 2 + var(--t) + clamp(84px, 18vmin, 150px)); }
