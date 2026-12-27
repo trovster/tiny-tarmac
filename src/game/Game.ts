@@ -286,7 +286,7 @@ export class Game {
   /** Lowers the resolution, a step at a time, if the device can't keep up. */
   private adapt(raw: number) {
     this.slow = raw > 0.2 ? this.slow : this.slow * 0.98 + raw * 0.02
-    if (this.slow > 1 / 45 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.25); this.slow = 1 / 60; this.resize() }
+    if (this.slow > 1 / 45 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.25); this.slow = 1 / 60; this.renderer.setPixelRatio(this.ratio); this.draw() } // not resize(), which makes the camera jump
   }
   /** For development: sets the number of boxes on board. */
   boxes(n: number) { this.shift.vehicle.setBoxes(Math.min(CAPACITY, n)); this.shown = Math.min(CAPACITY, n) }
