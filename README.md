@@ -6,7 +6,7 @@
 
 [![Play Tiny Tarmac](play-the-game.svg)](https://tiny-tarmac.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/tiny-tarmac/)
+[Find out more](https://games.trovster.com/tiny-tarmac/1/)
 
 A top-down driving game through small town streets, built with three.js. Your truck is too big for the roads, and it sways. Follow the arrow, collect five boxes to fill the truck, then take them back to the depot.
 
