@@ -16,6 +16,8 @@ export const LAMPPOST = `
   <path fill="none" stroke="#7b8594" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M0 0q-4-70 14-104t78-26"/>
   <path fill="#ffbe3d" stroke="#1d1e23" stroke-width="7" stroke-linejoin="round" d="m76-104 12-34 40 14-12 34z"/>`
 
+/** The tagline, and again with a narrower outline: the wide one alone leaves see-through specks inside letters like o. */
+const outlined = (text: string) => text + text.replace('stroke-width="14"', 'stroke-width="7"')
 /** The title lockup: road-sign slabs, the truck, and what it has just done to a lamppost. */
 export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 540" role="img" aria-label="Tiny Tarmac">
   <g transform="rotate(-3 500 250)">
@@ -29,5 +31,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 540" role="img" a
     </g>
     <g transform="translate(562 26)">${TRUCK}</g>
     <g transform="translate(872 200) scale(.9)">${LAMPPOST}</g>
-    <text x="500" y="488" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="900" font-style="italic" font-size="45" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Mind the lamppost.</text>
+    ${outlined(`<text x="500" y="488" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="900" font-style="italic" font-size="45" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Mind the lamppost.</text>`)}
   </g></svg>`
